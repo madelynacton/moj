@@ -1,0 +1,41 @@
+version: '3.8'
+
+services:
+  web:
+    build: .
+    ports:
+      - "5000:5000"
+    environment:
+      - FLASK_APP=moj.py
+      - FLASK_DEBUG=1
+      - SECRET_KEY=docker-secret-key
+      # Connect to the 'db' service using the credentials below
+      - DATABASE_URL=postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      - AI_SERVICE_URL=http://ai-service:5002
+    depends_on:
+      db:
+        condition: service_healthy  # <-- WAIT until db is actually ready!
+      ai-service:
+        condition: service_started  # Updated to match above syntax
+
+  db:
+    image: postgres:15-alpine
+    environment:
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - POSTGRES_DB=${POSTGRES_DB}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U moj"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  ai-service:
+      build: ./ai-service  # <-- Build from the local folder
+      ports:
+      - "5001:5002"  # Map 5000 inside to 5001 outside (for debugging)
+
+volumes:
+  postgres_data:

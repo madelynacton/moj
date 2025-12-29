@@ -1,0 +1,16 @@
+
+# Python
+venv/
+*.pyc
+__pycache__/
+.env
+
+# IDE
+.vscode/
+.idea/
+
+# Local database file
+moj.db
+
+# Environment config file
+.env

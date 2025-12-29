@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <h1>Admin: Edit User {{ user.username }}</h1>
+  <form method="POST">
+    {{ form.hidden_tag() }}
+    <p>
+      {{ form.role.label }}<br>
+      {{ form.role() }}
+      {% for error in form.role.errors %}
+        <span style="color:red;">[{{ error }}]</span>
+      {% endfor %}
+    </p>
+    <p>
+      {{ form.justification.label }}<br>
+      {{ form.justification(rows=3, cols=50) }}
+      {% for error in form.justification.errors %}
+        <span style="color:red;">[{{ error }}]</span>
+      {% endfor %}
+    </p>
+    <p>{{ form.submit() }}</p>
+  </form>
+{% endblock %}
